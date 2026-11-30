@@ -37,6 +37,17 @@ The cost is one process start per request. That is fine at this stage and is the
 
 **The blocking call runs in a worker thread** (`run_in_threadpool`), so one slow analysis does not freeze the server for everyone else.
 
+## Docker image
+
+- **Two stages.** The first stage has the compiler and CMake and builds `logparse`; only the finished program is copied into the second stage, a plain Python image. The compiler never ships.
+- **Same Debian release in both stages** (bookworm), so the system C library the program was built against is the one it runs on. `libstdc++` and `libgcc` are linked statically as an extra safeguard.
+- **Layer order follows how often things change.** Dependency files are copied and installed before the application code, so editing a Python file does not reinstall the dependencies.
+- **Exact dependency versions.** `uv sync --frozen` installs what `api/uv.lock` pins, and fails if the lock file is out of date.
+- **Unprivileged user.** The server runs as a system user without a shell, not as root.
+- **Fails early.** `RUN logparse --version` makes the build fail if the engine cannot start, instead of failing at the first request.
+- **Health check.** Docker polls `/health`, which also reports whether the engine was found.
+- CI builds the image, starts it and sends real requests to it.
+
 ## Testing approach
 
 - C++: 22 GoogleTest cases covering the format rules (including leap years and out-of-range values), the counting logic and the exact JSON output.

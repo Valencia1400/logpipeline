@@ -61,7 +61,18 @@ Output for [`samples/sample.log`](samples/sample.log), formatted for reading:
 
 Line numbers match the file in an editor: line 7 is plain text and line 12 has the impossible month `13`. Blank lines are skipped.
 
-### Run the API
+### Run with Docker
+
+The quickest way: no compiler, CMake or Python needed, only [Docker](https://www.docker.com/).
+
+```bash
+docker build -t logpipeline .
+docker run --rm -p 8000:8000 logpipeline
+```
+
+Then use the API as described below. The image is built in two stages (a compiler stage that is thrown away, and a small Python runtime), runs as a non-root user and has a health check.
+
+### Run the API without Docker
 
 Needs [uv](https://docs.astral.sh/uv/) and the engine built as above.
 
@@ -138,7 +149,7 @@ Design decisions and known limitations are in [docs/DESIGN.md](docs/DESIGN.md).
 - [x] Command line tool
 - [x] Python API with upload limit and clear error codes
 - [x] Unit and end-to-end tests, CI on Linux and Windows
-- [ ] Docker image so the whole thing starts with one command
+- [x] Docker image so the whole thing starts with one command
 - [ ] Multi-threaded parsing for very large files
 - [ ] Keep the engine running instead of starting a process per request
 - [ ] Store results in PostgreSQL and add a history endpoint

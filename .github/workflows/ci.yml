@@ -22,6 +22,25 @@ jobs:
       - name: Test
         run: ctest --test-dir build --build-config Release --output-on-failure
 
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t logpipeline .
+      - name: Start the container
+        run: docker run -d --name lp -p 8000:8000 logpipeline
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/health >/dev/null && break; sleep 1; done
+          curl -fs http://127.0.0.1:8000/health | grep -q '"engine_available":true'
+          curl -fs -X POST --data-binary @samples/sample.log http://127.0.0.1:8000/analyze \
+            | grep -q '"malformed_line_numbers":\[7,12\]'
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs lp
+
   api:
     name: Python API
     runs-on: ubuntu-latest
