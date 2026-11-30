@@ -1,0 +1,23 @@
+# Build output
+build/
+cmake-build-*/
+out/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editors and OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated logs from tools/gen_logs.py
+*.generated.log
+
+# All build folders
+build*/

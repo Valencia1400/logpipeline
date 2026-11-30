@@ -1,0 +1,13 @@
+2026-11-30T08:00:01Z INFO gateway Request GET /health status=200
+2026-11-30T08:00:03Z INFO auth Login succeeded user=42
+2026-11-30T08:00:07Z DEBUG auth Token refreshed user=42
+2026-11-30T08:01:15Z WARN db Slow query took 1840 ms
+2026-11-30T08:02:44Z ERROR payments Card authorisation timed out order=1007
+2026-11-30T08:02:45Z INFO payments Retrying authorisation order=1007
+this line does not follow the format
+2026-11-30T08:03:10Z INFO payments Authorisation succeeded order=1007
+
+2026-11-30T08:04:02Z ERROR db Connection pool exhausted
+2026-11-30T08:04:02Z ERROR gateway Upstream db unavailable status=503
+2026-13-01T08:05:00Z INFO gateway This timestamp has an impossible month
+2026-11-30T08:05:31Z INFO db Connection pool recovered

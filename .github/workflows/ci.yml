@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  core:
+    name: C++ core (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DLOGPIPELINE_WARNINGS_AS_ERRORS=ON
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Test
+        run: ctest --test-dir build --build-config Release --output-on-failure
+
+  api:
+    name: Python API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the C++ engine
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DLOGPIPELINE_BUILD_TESTS=OFF
+          cmake --build build
+      - uses: astral-sh/setup-uv@v5
+      - name: Install Python dependencies
+        working-directory: api
+        run: uv sync
+      - name: Test (including the real engine)
+        working-directory: api
+        env:
+          LOGPARSE_BIN: ${{ github.workspace }}/build/core/logparse
+        run: |
+          # Without the engine the integration tests would be skipped silently.
+          test -x "$LOGPARSE_BIN"
+          uv run python -m pytest -v
