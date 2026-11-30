@@ -1,0 +1,20 @@
+# Keep the build context small and the layer cache stable.
+.git
+.github
+.vs
+.vscode
+.idea
+
+# Local build output and environments
+build*/
+**/.venv
+**/__pycache__
+**/.pytest_cache
+
+# Not needed inside the image
+docs
+tools
+samples
+api/tests
+*.generated.log
+*.md
